@@ -4,6 +4,7 @@ import {Camera} from "./render/Camera";
 import {WorldRenderer} from "./render/WorldRenderer";
 import {GameRegistries} from "./data/Registry";
 import {ChunkManager} from "./world/ChunkManager";
+import {Player} from "./world/Player";
 const canvas=document.querySelector<HTMLCanvasElement>("#game");
 const stage=document.querySelector<HTMLElement>("#stage");
 const loading=document.querySelector<HTMLElement>("#loading");
@@ -11,10 +12,14 @@ const status=document.querySelector<HTMLElement>("#asset-status");
 if(!canvas||!stage||!loading||!status)throw new Error("No se pudo inicializar la interfaz");
 const assets=new AssetManager();
 const camera=new Camera(stage.clientWidth,stage.clientHeight);
-camera.y=8*16;
 const renderer=new WorldRenderer(canvas,camera,assets);
-let seed=20261211;
-let chunks=new ChunkManager(seed);
+const seed=20261211;
+const world=new ChunkManager(seed);
+const spawnY=world.getSurfaceAt(0)*16;
+const player=new Player(8,spawnY);
+camera.x=player.x;camera.y=player.y-70;
+const hotbar=["dirt","stone","oak_log","sand"];
+let selected=0;
 let assetsReady=false;
 async function boot():Promise<void>{
   renderer.resize(stage.clientWidth,stage.clientHeight);
@@ -25,8 +30,8 @@ async function boot():Promise<void>{
     await assets.preload(samples);
     const available=samples.filter(name=>assets.get(name)).length;
     assetsReady=true;
-    status.textContent=`datos ${manifest.version} · ${available}/${samples.length} texturas · semilla ${seed}`;
     loading.hidden=true;
+    status.textContent=`datos ${manifest.version} · ${available}/${samples.length} texturas`;
   }catch(error){
     loading.textContent=error instanceof Error?error.message:String(error);
     status.textContent="assets pendientes · mundo generado";
@@ -35,27 +40,38 @@ async function boot():Promise<void>{
 }
 const keys=new Set<string>();
 window.addEventListener("keydown",e=>{
-  const key=e.key.toLowerCase();
-  keys.add(key);
-  if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(e.key))e.preventDefault();
-  if(key==="r"){
-    seed=Math.floor(Math.random()*2147483647);
-    chunks=new ChunkManager(seed);
-    status.textContent=`semilla ${seed} · mundo regenerado`;
-  }
+  const key=e.key.toLowerCase();keys.add(key);
+  if(["arrowleft","arrowright"," "].includes(e.key))e.preventDefault();
+  if(["1","2","3","4"].includes(key)){selected=Number(key)-1}
 });
 window.addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));
+function editBlock(event:MouseEvent):void{
+  const rect=canvas.getBoundingClientRect();
+  const point=camera.screenToWorld(event.clientX-rect.left,event.clientY-rect.top);
+  const bx=Math.floor(point.x/16),by=Math.floor(point.y/16);
+  const centerX=bx*16+8,centerY=by*16+8;
+  if(Math.hypot(centerX-player.x,centerY-(player.y-player.height/2))>88)return;
+  if(event.button===0){
+    if(world.isSolid(bx,by))world.setBlock(bx,by,null);
+  }else if(event.button===2&&!world.isSolid(bx,by)){
+    const left=player.x-player.width/2,right=player.x+player.width/2;
+    const top=player.y-player.height,bottom=player.y;
+    const overlaps=centerX-8<right&&centerX+8>left&&centerY-8<bottom&&centerY+8>top;
+    if(!overlaps)world.setBlock(bx,by,hotbar[selected]);
+  }
+}
+canvas.addEventListener("mousedown",editBlock);
+canvas.addEventListener("contextmenu",e=>e.preventDefault());
 let previous=0;
 function frame(time:number):void{
   const dt=Math.min((time-previous)/1000,.05);previous=time;
-  const speed=260*dt;
-  if(keys.has("a")||keys.has("arrowleft"))camera.move(-speed,0);
-  if(keys.has("d")||keys.has("arrowright"))camera.move(speed,0);
-  if(keys.has("w")||keys.has("arrowup"))camera.move(0,-speed);
-  if(keys.has("s")||keys.has("arrowdown"))camera.move(0,speed);
-  const visible=chunks.getVisibleTiles(camera,stage.clientWidth,stage.clientHeight);
-  renderer.render(visible);
-  if(assetsReady)status.textContent=`semilla ${seed} · chunks ${chunks.loadedChunkCount} · ${visible.length} bloques`;
+  player.update(world,{left:keys.has("a")||keys.has("arrowleft"),right:keys.has("d")||keys.has("arrowright"),jump:keys.has(" ")||keys.has("w")||keys.has("arrowup")},dt);
+  camera.x+=(player.x-camera.x)*Math.min(1,dt*9);
+  camera.y+=(player.y-65-camera.y)*Math.min(1,dt*7);
+  const visible=world.getVisibleTiles(camera,stage.clientWidth,stage.clientHeight);
+  renderer.render(visible,{x:player.x,y:player.y,width:player.width,height:player.height});
+  const base=`semilla ${seed} · chunks ${world.loadedChunkCount} · ${visible.length} bloques · bloque ${selected+1}/4`;
+  if(assetsReady)status.textContent=base;
   requestAnimationFrame(frame);
 }
 canvas.addEventListener("wheel",e=>{
