@@ -1,10 +1,10 @@
 # BiDiCraft
 
-motor sandbox 2D lateral basado en TypeScript, Vite y HTML5 Canvas. el proyecto separa los datos de Minecraft del motor: los registros se cargan desde JSON y las imágenes se sirven desde archivos locales.
+sandbox 2d lateral inspirado en minecraft, construido con typescript, vite y canvas. los datos y las texturas se importan por separado del motor.
 
 ## requisitos
 
-- Node.js 20 o superior
+- node.js 20 o superior
 - npm
 
 ## instalación
@@ -15,38 +15,55 @@ npm run assets:setup
 npm run dev
 ```
 
-el objetivo configurado es Minecraft Java 26.4 "Deep Freeze". el inicializador no sustituye silenciosamente esa versión por otra si los datos de PrismarineJS todavía no la incluyen. para probar el motor con la última versión que sí esté disponible en el paquete:
+el objetivo configurado es minecraft java 26.4 "deep freeze". el inicializador no sustituye silenciosamente esa versión por otra si los datos de prismarinejs todavía no la incluyen. para probar el motor con la última versión disponible:
 
 ```bash
 npm run assets:setup -- latest
 ```
 
-también puedes pedir una versión explícita, por ejemplo:
+también puedes indicar una versión concreta, por ejemplo `npm run assets:setup -- 26.1`. la versión efectiva se guarda en los manifiestos y aparece en pantalla.
 
-```bash
-npm run assets:setup -- 26.1
-```
+## fase 1 — base técnica
 
-la versión elegida queda escrita en los manifiestos y se muestra en pantalla. **usar una versión anterior sirve para probar la infraestructura, pero no equivale a compatibilidad con 26.4.** al actualizarse `minecraft-data`, `npm update minecraft-data` y `npm run assets:setup` permiten regenerar los datos.
-
-## fase 1 incluida
-
-- inicialización Vite + TypeScript
-- script de importación de datos y texturas de PrismarineJS / assets.mcasset.cloud
+- inicialización vite + typescript
+- importación de datos y texturas de prismarinejs / assets.mcasset.cloud
 - registros dinámicos de bloques, ítems, recetas, entidades, biomas y efectos
-- gestor de texturas con caché en memoria y avisos para archivos ausentes
-- cámara con conversión pantalla/mundo y zoom centrado en el cursor
-- renderizador Canvas con capas frontal/trasera y tiles con imágenes PNG
-- controles temporales de cámara: WASD/flechas y rueda del ratón
+- gestor de texturas con caché
+- cámara con conversión pantalla/mundo y zoom centrado en cursor
+- renderizador canvas con capas y texturas png
+
+## fase 2 — mundo y chunks
+
+- ruido determinista con semilla para que un mundo se pueda regenerar
+- altura del terreno con variación a varias escalas
+- biomas iniciales: llanuras, bosque, desierto y nieve
+- capas de superficie, tierra, piedra y pizarra profunda
+- cuevas sencillas y distribución inicial de carbón, hierro y diamante
+- árboles generados de forma determinista
+- chunks de 16 × 16 bloques, generados al acercarse la cámara
+- caché limitada de chunks para no acumular indefinidamente todo el mapa
+- movimiento con WASD/flechas, zoom con rueda y tecla R para crear otra semilla
+
+## controles
+
+| control | acción |
+|---|---|
+| WASD / flechas | mover cámara |
+| rueda del ratón | acercar / alejar |
+| R | generar un mundo con otra semilla |
+
+## estructura
+
+- `src/data`: registros de minecraft-data
+- `src/render`: cámara, assets y canvas renderer
+- `src/world`: ruido, generación de terreno y gestión de chunks
+- `scripts`: descarga y preparación de assets
+- `public/assets`: datos y texturas generados localmente
 
 ## fuentes y licencias
 
 - datos: https://github.com/PrismarineJS/minecraft-data
 - assets: https://github.com/PrismarineJS/minecraft-assets
-- CDN de consulta: https://assets.mcasset.cloud/
+- cdn: https://assets.mcasset.cloud/
 
-los assets originales de minecraft pertenecen a sus respectivos titulares y están sujetos a sus condiciones de uso. BiDiCraft es un proyecto independiente y no está afiliado a Mojang ni Microsoft.
-
-## alcance de versión
-
-la versión utilizable se determina a partir de las versiones realmente incluidas en el paquete `minecraft-data`. el cargador exige que la versión solicitada exista en el repositorio de datos, y nunca etiqueta una versión anterior como si fuera 26.4. los sistemas de juego se incorporarán en las siguientes fases.
+los assets originales de minecraft pertenecen a sus titulares y están sujetos a sus condiciones de uso. BiDiCraft es un proyecto independiente y no está afiliado a mojang ni microsoft.
