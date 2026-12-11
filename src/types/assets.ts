@@ -1,0 +1,5 @@
+export interface GameBlock { id:number; name:string; displayName?:string; hardness?:number; diggable?:boolean; material?:string|null; harvestTools?:Record<string,boolean>|null; drops?:unknown[]; transparent?:boolean; boundingBox?:"block"|"empty"; [key:string]:unknown }
+export interface GameItem { id:number; name:string; displayName?:string; stackSize?:number; [key:string]:unknown }
+export interface GameData { version:string; blocks:GameBlock[]; items:GameItem[]; recipes:unknown[]; entities:unknown[]; biomes:unknown[]; effects:unknown[]; [key:string]:unknown }
+export type RegistryKind="blocks"|"items"|"recipes"|"entities"|"biomes"|"effects";
+export interface AssetManifest { version:string; generatedAt:string; data:Record<string,string>; textures:Record<string,string>; missingTextures:string[] }
