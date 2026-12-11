@@ -22,7 +22,7 @@ el inicializador selecciona la versión más reciente que el paquete `minecraft-
 node scripts/setup-assets.mjs 1.21.4
 ```
 
-si una versión todavía no está publicada en `minecraft-data`, el script lo indica y no inventa datos. el índice generado queda en `public/assets/manifest.json`; los metadatos JSON se guardan en `public/assets/data/` y las texturas descargadas en `public/assets/textures/`.
+si una versión todavía no está publicada en `minecraft-data`, el script lo indica y no inventa datos. el índice generado queda en `public/assets/manifest.json`; los metadatos JSON se guardan en `public/assets/data/` y las texturas descargadas en `public/assets/textures/`, separadas por bloques, ítems, GUI y partículas.
 
 ## fase 1 incluida
 
