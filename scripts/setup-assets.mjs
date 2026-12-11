@@ -33,13 +33,8 @@ async function download(name,folder){
   }catch(error){missing.push(`${folder}:${name}`);console.warn(`[texture] ${folder}/${name}: ${error.message}`);return false}
 }
 let downloaded=0;
-const blockNames=new Set(blockData.map(b=>b.name));
-for(const name of blockNames)if(await download(name,"block"))downloaded++;
-for(const name of ["grass_block_side","grass_block_top","water_still","lava_still","fire_0","fire_1"])if(!textureIndex[`block:${name}`]&&await download(name,"block"))downloaded++;
-for(const name of new Set(itemData.map(i=>i.name)))if(await download(name,"item"))downloaded++;
-for(let i=0;i<10;i++)if(await download(`destroy_stage_${i}`,"block"))downloaded++;
-for(const name of ["particle","critical_hit","enchanted_hit","flame","smoke","snowflake","bubble"])if(await download(name,"particle"))downloaded++;
-for(const name of ["widgets","icons","bars","slots","inventory"])if(await download(name,"gui"))downloaded++;
+const requiredBlocks=["grass_block_side","grass_block_top","dirt","stone","oak_log","oak_leaves","sand","snow","deepslate","coal_ore","iron_ore","diamond_ore"];
+for(const name of requiredBlocks)if(await download(name,"block"))downloaded++;
 const manifest={version,generatedAt:new Date().toISOString(),data:dataIndex,textures:textureIndex,missingTextures:[...new Set(missing)]};
 await writeFile(path.join(out,"manifest.json"),JSON.stringify(manifest,null,2));
 await writeFile(path.join(dataOut,"manifest.json"),JSON.stringify({version,data:dataIndex},null,2));
