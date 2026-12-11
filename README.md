@@ -11,18 +11,23 @@ motor sandbox 2D lateral basado en TypeScript, Vite y HTML5 Canvas. el proyecto 
 
 ```bash
 npm install
-npm install --no-save minecraft-data
 npm run assets:setup
 npm run dev
 ```
 
-el inicializador selecciona la versión más reciente que el paquete `minecraft-data` instalado conoce. también puedes pedir una versión explícita:
+el objetivo configurado es Minecraft Java 26.4 "Deep Freeze". el inicializador no sustituye silenciosamente esa versión por otra si los datos de PrismarineJS todavía no la incluyen. para probar el motor con la última versión que sí esté disponible en el paquete:
 
 ```bash
-node scripts/setup-assets.mjs 1.21.4
+npm run assets:setup -- latest
 ```
 
-si una versión todavía no está publicada en `minecraft-data`, el script lo indica y no inventa datos. el índice generado queda en `public/assets/manifest.json`; los metadatos JSON se guardan en `public/assets/data/` y las texturas descargadas en `public/assets/textures/`, separadas por bloques, ítems, GUI y partículas.
+también puedes pedir una versión explícita, por ejemplo:
+
+```bash
+npm run assets:setup -- 26.1
+```
+
+la versión elegida queda escrita en los manifiestos y se muestra en pantalla. **usar una versión anterior sirve para probar la infraestructura, pero no equivale a compatibilidad con 26.4.** al actualizarse `minecraft-data`, `npm update minecraft-data` y `npm run assets:setup` permiten regenerar los datos.
 
 ## fase 1 incluida
 
@@ -44,4 +49,4 @@ los assets originales de minecraft pertenecen a sus respectivos titulares y est�
 
 ## alcance de versión
 
-la versión utilizable se determina a partir de las versiones realmente incluidas en el paquete `minecraft-data`; no se etiqueta como compatible una versión que el repositorio de datos no contenga. los sistemas de juego se incorporarán en las siguientes fases.
+la versión utilizable se determina a partir de las versiones realmente incluidas en el paquete `minecraft-data`. el cargador exige que la versión solicitada exista en el repositorio de datos, y nunca etiqueta una versión anterior como si fuera 26.4. los sistemas de juego se incorporarán en las siguientes fases.
